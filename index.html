@@ -354,6 +354,7 @@
 
   <div class="footerbar">
     <div class="inner">
+      <button class="btn" id="btnFilter">Filtro</button>
       <button class="btn" id="btnLow">Ver bajos</button>
       <button class="btn" id="btnExport">Exportar</button>
       <button class="btn" id="btnImport">Importar</button>
@@ -361,6 +362,26 @@
       <a class="link" href="#" id="siteLink">🌐 Sitio</a>
     </div>
   </div>
+
+
+  <dialog id="filterModal">
+    <div class="modalHead">
+      <h2>Filtrar por color</h2>
+    </div>
+    <div class="modalBody">
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button class="btn" id="fAll">Ver todo</button>
+        <button class="btn" id="fGreen">Solo verdes (3+)</button>
+        <button class="btn" id="fAmber">Solo naranjas (2)</button>
+        <button class="btn" id="fRed">Solo rojos (0–1)</button>
+      </div>
+      <div class="muted" style="font-size:12px; margin-top:10px;">Tip: puedes combinarlo con la búsqueda.</div>
+    </div>
+    <div class="modalFoot">
+      <button class="btn" id="fClose">Cerrar</button>
+    </div>
+  </dialog>
+
 
   <dialog id="modal">
     <div class="modalHead">
@@ -546,6 +567,7 @@ ensureOrder(items);
 saveData(items);
 let editingId = null;
 let showOnlyLow = false;
+let colorFilter = "all"; // all | green | amber | red
 
 function showToast(title, msg) {
   toastTitle.textContent = title;
@@ -591,6 +613,17 @@ function render() {
   }
   if (showOnlyLow) {
     view = view.filter(isLow);
+  }
+
+  // Filtro por color (stock)
+  if (colorFilter !== "all") {
+    view = view.filter(it => {
+      const q = Number(it.qty || 0);
+      if (colorFilter === "green") return q >= 3;
+      if (colorFilter === "amber") return q === 2;
+      if (colorFilter === "red") return q <= 1;
+      return true;
+    });
   }
 
   // Orden alfabético (para que NO brinque cuando cambias cantidades)
@@ -773,6 +806,31 @@ btnLow.addEventListener("click", () => {
   btnLow.textContent = showOnlyLow ? "Ver todo" : "Ver bajos";
   render();
 });
+
+const btnFilter = document.getElementById("btnFilter");
+const filterModal = document.getElementById("filterModal");
+const fAll = document.getElementById("fAll");
+const fGreen = document.getElementById("fGreen");
+const fAmber = document.getElementById("fAmber");
+const fRed = document.getElementById("fRed");
+const fClose = document.getElementById("fClose");
+
+btnFilter.addEventListener("click", () => {
+  filterModal.showModal();
+});
+
+function setColorFilter(v) {
+  colorFilter = v;
+  // Si estás en "bajos" y eliges verde, no tiene sentido; lo dejamos pero tú controlas
+  render();
+  filterModal.close();
+}
+
+fAll.addEventListener("click", () => setColorFilter("all"));
+fGreen.addEventListener("click", () => setColorFilter("green"));
+fAmber.addEventListener("click", () => setColorFilter("amber"));
+fRed.addEventListener("click", () => setColorFilter("red"));
+fClose.addEventListener("click", () => filterModal.close());
 
 elLowPill.addEventListener("click", () => {
   showOnlyLow = true;
