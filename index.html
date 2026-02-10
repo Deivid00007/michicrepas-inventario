@@ -894,8 +894,19 @@ btnNoti.addEventListener("click", async () => {
 /** ========= Service Worker ========= */
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./service-worker.js");
-  });
+    navigator.serviceWorker.register("./service-worker.js").then((reg) => {
+      // Pide actualización para evitar que iOS se quede en versiones viejas
+      try { reg.update(); } catch (e) {}
+    });
+
+    // Si cambia el controlador, recarga una vez para usar la versión nueva
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (reloaded) return;
+      reloaded = true;
+      window.location.reload();
+    });
+});
 }
 
 /** ========= Init ========= */
