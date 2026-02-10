@@ -570,14 +570,9 @@ function render() {
     view = view.filter(isLow);
   }
 
-  // Sort: low first, then category, then name
-  view.sort((a,b) => {
-    const al = isLow(a) ? 0 : 1;
-    const bl = isLow(b) ? 0 : 1;
-    if (al !== bl) return al - bl;
-    if (a.category !== b.category) return a.category.localeCompare(b.category);
-    return a.name.localeCompare(b.name);
-  });
+  // Orden alfabético (para que NO brinque cuando cambias cantidades)
+  // Se mantiene estable al modificar qty; solo cambia si cambias el nombre.
+  view.sort((a,b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }));
 
   elList.innerHTML = "";
   for (const it of view) {
