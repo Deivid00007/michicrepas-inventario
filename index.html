@@ -1,0 +1,832 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1F2A44">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icon-192.png">
+  <title>MichiCrepas Inventario</title>
+  <style>
+    :root {
+      --navy: #1F2A44;
+      --orange: #E59A52;
+      --cream: #F6F0E8;
+      --ink: #0E1320;
+      --red: #D64545;
+      --amber: #D68A1F;
+      --green: #1F8A5B;
+      --card: #FFFFFF;
+      --muted: rgba(14, 19, 32, .64);
+      --border: rgba(14, 19, 32, .12);
+      --shadow: 0 10px 30px rgba(14,19,32,.10);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+    }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: linear-gradient(180deg, rgba(246,240,232,0.96), rgba(246,240,232,0.82));
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 14px 10px;
+    }
+    .topbar {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .logo {
+      width: 54px; height: 54px; border-radius: 14px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      display: grid; place-items: center;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      flex: 0 0 auto;
+    }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .titles {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .titles h1 {
+      font-size: 18px; margin: 0; letter-spacing: .2px;
+    }
+    .titles p {
+      margin: 4px 0 0; font-size: 13px; color: var(--muted);
+    }
+    .actions {
+      display:flex; gap: 8px; align-items:center;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 6px 18px rgba(14,19,32,.06);
+    }
+    .btn.primary {
+      background: var(--navy);
+      border-color: rgba(255,255,255,.12);
+      color: #fff;
+    }
+    .btn.icon {
+      width: 44px; height: 44px; padding: 0;
+      display:grid; place-items:center;
+      font-size: 18px;
+    }
+    .search {
+      margin-top: 10px;
+      display:flex; gap: 10px;
+      align-items:center;
+    }
+    .searchbox {
+      flex:1 1 auto;
+      display:flex;
+      align-items:center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 18px rgba(14,19,32,.06);
+    }
+    .searchbox input {
+      border: 0; outline: none; width: 100%;
+      font-size: 15px;
+      background: transparent;
+    }
+    .pill {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      display:flex; gap: 6px; align-items:center;
+    }
+    main {
+      padding: 14px 14px 120px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .summary {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display:flex; flex-wrap: wrap;
+      gap: 10px 14px;
+      align-items: center;
+    }
+    .summary .k {
+      font-size: 12px; color: var(--muted);
+    }
+    .summary .v {
+      font-size: 16px; font-weight: 800;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (min-width: 820px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 10px 26px rgba(14,19,32,.08);
+      padding: 12px 12px;
+    }
+    .row {
+      display:flex; align-items: center; gap: 10px;
+    }
+    .name {
+      font-size: 16px; font-weight: 900;
+      margin: 0;
+      line-height: 1.1;
+    }
+    .meta {
+      margin-top: 4px;
+      font-size: 12px; color: var(--muted);
+      display:flex; gap: 10px; flex-wrap: wrap;
+    }
+    .tag {
+      padding: 3px 8px;
+      background: rgba(31,42,68,.06);
+      border: 1px solid rgba(31,42,68,.10);
+      border-radius: 999px;
+      color: rgba(31,42,68,.88);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      font-size: 10px;
+    }
+    .tag.pkg {
+      background: rgba(229,154,82,.12);
+      border-color: rgba(229,154,82,.22);
+      color: rgba(112,54,0,.92);
+    }
+    .spacer { flex: 1 1 auto; }
+    .qty {
+      font-size: 16px; font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(14,19,32,.03);
+      min-width: 66px;
+      text-align: center;
+    }
+    .stepper {
+      display:flex; gap: 8px; align-items:center;
+    }
+    .mini {
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .danger {
+      border-color: rgba(214,69,69,.25);
+      background: rgba(214,69,69,.06);
+    }
+    .warn {
+      border-color: rgba(214,138,31,.25);
+      background: rgba(214,138,31,.06);
+    }
+    .ok {
+      border-color: rgba(31,138,91,.22);
+      background: rgba(31,138,91,.06);
+    }
+    .name.red { color: var(--red); }
+    .name.amber { color: var(--amber); }
+    .name.green { color: var(--green); }
+    .footerbar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(246,240,232,.92);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+    }
+    .footerbar .inner {
+      max-width: 980px; margin: 0 auto;
+      display:flex; gap: 10px; align-items:center;
+    }
+    .toast {
+      position: fixed;
+      left: 14px; right: 14px;
+      bottom: calc(78px + env(safe-area-inset-bottom));
+      max-width: 980px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--orange);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 12px 12px;
+      display:none;
+    }
+    .toast.show { display:block; }
+    .toast strong { display:block; }
+    .toast small { color: var(--muted); }
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: min(520px, calc(100% - 28px));
+      padding: 0;
+      box-shadow: 0 30px 80px rgba(14,19,32,.20);
+    }
+    dialog::backdrop {
+      background: rgba(14,19,32,.38);
+      backdrop-filter: blur(6px);
+    }
+    .modalHead {
+      padding: 14px 14px 10px;
+      background: linear-gradient(180deg, #fff, rgba(255,255,255,.92));
+      border-bottom: 1px solid var(--border);
+    }
+    .modalHead h2 { margin:0; font-size: 16px; }
+    .modalBody { padding: 12px 14px; }
+    .field { display:flex; flex-direction:column; gap:6px; margin-bottom: 12px; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .field input, .field select {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 12px;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+    }
+    .split { display:flex; gap: 10px; }
+    .split > * { flex:1; }
+    .switch {
+      display:flex; align-items:center; justify-content: space-between;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 12px;
+      background: rgba(14,19,32,.02);
+    }
+    .switch span { font-weight: 800; }
+    .modalFoot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      display:flex; gap: 10px; justify-content: flex-end;
+      background: rgba(246,240,232,.70);
+    }
+    .link {
+      color: var(--navy);
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="logo" aria-label="Logo MichiCrepas">
+        <img src="./assets/michicrepas-logo.png" alt="MichiCrepas">
+      </div>
+      <div class="titles">
+        <h1>MichiCrepas · Inventario</h1>
+        <p>Offline · iPhone 11 · Control rápido con alertas</p>
+      </div>
+      <div class="actions">
+        <button class="btn icon" id="btnNoti" title="Alertas">🔔</button>
+        <button class="btn primary" id="btnAdd">+ Agregar</button>
+      </div>
+    </div>
+
+    <div class="search">
+      <div class="searchbox">
+        <span aria-hidden="true">🔎</span>
+        <input id="search" type="search" placeholder="Buscar producto…" autocomplete="off" />
+      </div>
+      <div class="pill" id="lowPill" title="Productos bajos">
+        ⚠️ <span id="lowCount">0</span> bajos
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="summary" role="status" aria-live="polite">
+      <div>
+        <div class="k">Productos</div>
+        <div class="v" id="countAll">0</div>
+      </div>
+      <div>
+        <div class="k">Bajos (según regla)</div>
+        <div class="v" id="countLow">0</div>
+      </div>
+      <div>
+        <div class="k">Valor inventario (MXN)</div>
+        <div class="v" id="totalValue">$0.00</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="muted" style="font-size:12px;">
+        Notas: los “Paquetes” solo alertan en <b>0</b> o menos.
+      </div>
+    </div>
+
+    <div class="grid" id="list"></div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <strong id="toastTitle">Alerta</strong>
+    <small id="toastMsg">—</small>
+  </div>
+
+  <div class="footerbar">
+    <div class="inner">
+      <button class="btn" id="btnLow">Ver bajos</button>
+      <button class="btn" id="btnExport">Exportar</button>
+      <button class="btn" id="btnImport">Importar</button>
+      <div class="spacer"></div>
+      <a class="link" href="#" id="siteLink">🌐 Sitio</a>
+    </div>
+  </div>
+
+  <dialog id="modal">
+    <div class="modalHead">
+      <h2 id="modalTitle">Agregar producto</h2>
+    </div>
+    <form method="dialog" id="form">
+      <div class="modalBody">
+        <div class="field">
+          <label>Nombre</label>
+          <input id="fName" required placeholder="Ej. Nutella" />
+        </div>
+
+        <div class="split">
+          <div class="field">
+            <label>Categoría</label>
+            <select id="fCat">
+              <option value="bases">Bases y masa</option>
+              <option value="dulces">Dulces y toppings</option>
+              <option value="salados">Salados</option>
+              <option value="insumos">Insumos y limpieza</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Cantidad</label>
+            <input id="fQty" type="number" step="0.25" min="-9999" value="1" />
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="field">
+            <label>Costo (MXN)</label>
+            <input id="fCost" type="number" step="0.01" min="0" placeholder="Ej. 35" />
+          </div>
+          <div class="field">
+            <label>—</label>
+            <div class="switch">
+              <span>Es paquete</span>
+              <input id="fPkg" type="checkbox" />
+            </div>
+          </div>
+        </div>
+
+        <div class="muted" style="font-size:12px; line-height:1.4;">
+          • Si es <b>Paquete</b>, el sistema <b>NO</b> alerta en cantidad 1.<br>
+          • En iPhone, las notificaciones “en segundo plano” requieren servidor push. Aquí se muestran alertas y notificaciones cuando la app está abierta.
+        </div>
+      </div>
+
+      <div class="modalFoot">
+        <button class="btn" id="btnDelete" type="button" style="display:none;">Eliminar</button>
+        <button class="btn" value="cancel">Cancelar</button>
+        <button class="btn primary" id="btnSave" value="default">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <input type="file" id="fileInput" accept="application/json" style="display:none;" />
+
+<script>
+/** ========= Config ========= */
+const PALETTE = {
+  navy: "#1F2A44",
+  orange: "#E59A52",
+  cream: "#F6F0E8"
+};
+
+// Pon aquí tu sitio cuando lo tengas:
+const WEBSITE_URL = "https://michicrepas.com"; // cámbialo si tu URL es otra
+
+/** ========= Datos ========= */
+const STORAGE_KEY = "michicrepas_inventory_v1";
+const DEFAULT_DATA = [{"id": "SGFyaW5hfGJhc2Vz", "name": "Harina", "category": "bases", "qty": 18, "isPackage": false, "cost": null}, {"id": "TGVjaGV8YmFzZXM", "name": "Leche", "category": "bases", "qty": 5, "isPackage": false, "cost": null}, {"id": "TWFudGVxdWlsbGF8YmFzZXM", "name": "Mantequilla", "category": "bases", "qty": 2, "isPackage": false, "cost": null}, {"id": "SHVldm98YmFzZXM", "name": "Huevo", "category": "bases", "qty": 1, "isPackage": false, "cost": null}, {"id": "VmFpbmlsbGF8YmFzZXM", "name": "Vainilla", "category": "bases", "qty": 2, "isPackage": false, "cost": null}, {"id": "QXrDumNhcnxiYXNlcw", "name": "Azúcar", "category": "bases", "qty": 1, "isPackage": false, "cost": null}, {"id": "Q2FuZWxhIE1vbGlkYXxiYXNlcw", "name": "Canela Molida", "category": "bases", "qty": 1, "isPackage": false, "cost": null}, {"id": "Q29uZWpvIFR1csOtbnxkdWxjZXM", "name": "Conejo Turín", "category": "dulces", "qty": 6, "isPackage": false, "cost": null}, {"id": "RmVycmVyb3xkdWxjZXM", "name": "Ferrero", "category": "dulces", "qty": 9, "isPackage": false, "cost": null}, {"id": "TWF6YXDDoW58ZHVsY2Vz", "name": "Mazapán", "category": "dulces", "qty": 8, "isPackage": false, "cost": null}, {"id": "S2luZGVyIERlbGljZXxkdWxjZXM", "name": "Kinder Delice", "category": "dulces", "qty": 3, "isPackage": false, "cost": null}, {"id": "R2Fuc2l0b3xkdWxjZXM", "name": "Gansito", "category": "dulces", "qty": 2, "isPackage": false, "cost": null}, {"id": "Q2hvY29jcmlzcGlzfGR1bGNlcw", "name": "Chococrispis", "category": "dulces", "qty": 2, "isPackage": false, "cost": null}, {"id": "S2luZGVyIEJ1ZW5vfGR1bGNlcw", "name": "Kinder Bueno", "category": "dulces", "qty": 1, "isPackage": false, "cost": null}, {"id": "QnVidWx1YnV8ZHVsY2Vz", "name": "Bubulubu", "category": "dulces", "qty": 1, "isPackage": false, "cost": null}, {"id": "SGVyc2hleXxkdWxjZXM", "name": "Hershey", "category": "dulces", "qty": 1, "isPackage": false, "cost": null}, {"id": "T3Jlb3xkdWxjZXM", "name": "Oreo", "category": "dulces", "qty": 1, "isPackage": false, "cost": null}, {"id": "TnV0ZWxsYXxkdWxjZXM", "name": "Nutella", "category": "dulces", "qty": 1, "isPackage": false, "cost": null}, {"id": "Q2FqZXRhfGR1bGNlcw", "name": "Cajeta", "category": "dulces", "qty": 1, "isPackage": false, "cost": null}, {"id": "TGVjaGVyYXxkdWxjZXM", "name": "Lechera", "category": "dulces", "qty": 1, "isPackage": false, "cost": null}, {"id": "TWllbHxkdWxjZXM", "name": "Miel", "category": "dulces", "qty": 1, "isPackage": false, "cost": null}, {"id": "Q2FyYW1lbG98ZHVsY2Vz", "name": "Caramelo", "category": "dulces", "qty": 1, "isPackage": false, "cost": null}, {"id": "Q2hpc3BhcyBDaG9jb2xhdGV8ZHVsY2Vz", "name": "Chispas Chocolate", "category": "dulces", "qty": 1, "isPackage": false, "cost": null}, {"id": "Qm9tYm9uZXN8ZHVsY2Vz", "name": "Bombones", "category": "dulces", "qty": 0.5, "isPackage": false, "cost": null}, {"id": "TnVlenxkdWxjZXM", "name": "Nuez", "category": "dulces", "qty": 100, "isPackage": true, "cost": null}, {"id": "QWxtZW5kcmF8ZHVsY2Vz", "name": "Almendra", "category": "dulces", "qty": 100, "isPackage": true, "cost": null}, {"id": "Q29jbyBSYXlhZG98ZHVsY2Vz", "name": "Coco Rayado", "category": "dulces", "qty": 50, "isPackage": true, "cost": null}, {"id": "RHVyYXpub3xkdWxjZXM", "name": "Durazno", "category": "dulces", "qty": 4, "isPackage": false, "cost": null}, {"id": "VHJvem9zIGRlIFBpw7FhfGR1bGNlcw", "name": "Trozos de Piña", "category": "dulces", "qty": 2, "isPackage": false, "cost": null}, {"id": "TWVybWVsYWRhIGRlIEZyZXNhfGR1bGNlcw", "name": "Mermelada de Fresa", "category": "dulces", "qty": 2, "isPackage": true, "cost": null}, {"id": "TWVybWVsYWRhIGRlIFphcnphbW9yYXxkdWxjZXM", "name": "Mermelada de Zarzamora", "category": "dulces", "qty": 2, "isPackage": true, "cost": null}, {"id": "Q2hlZXRvcyBGbGFtaW5nIEhvdHxzYWxhZG9z", "name": "Cheetos Flaming Hot", "category": "salados", "qty": 3, "isPackage": false, "cost": null}, {"id": "SmFtw7NufHNhbGFkb3M", "name": "Jamón", "category": "salados", "qty": 2, "isPackage": false, "cost": null}, {"id": "SmFsYXBlw7FvfHNhbGFkb3M", "name": "Jalapeño", "category": "salados", "qty": 2, "isPackage": false, "cost": null}, {"id": "UXVlc28gQW1hcmlsbG98c2FsYWRvcw", "name": "Queso Amarillo", "category": "salados", "qty": 1, "isPackage": false, "cost": null}, {"id": "UXVlc28gUGhpbGFkZWxwaGlhfHNhbGFkb3M", "name": "Queso Philadelphia", "category": "salados", "qty": 1, "isPackage": false, "cost": null}, {"id": "QWRlcmV6byBDaGlwb3RsZSBNb2xpZG98c2FsYWRvcw", "name": "Aderezo Chipotle Molido", "category": "salados", "qty": 1, "isPackage": false, "cost": null}, {"id": "QWRlcmV6byBNYXlvbmVzYXxzYWxhZG9z", "name": "Aderezo Mayonesa", "category": "salados", "qty": 1, "isPackage": false, "cost": null}, {"id": "UXVlc28gTWFuY2hlZ298c2FsYWRvcw", "name": "Queso Manchego", "category": "salados", "qty": 0.25, "isPackage": false, "cost": null}, {"id": "VG9jaW5vfHNhbGFkb3M", "name": "Tocino", "category": "salados", "qty": 0.25, "isPackage": false, "cost": null}, {"id": "UGVwcGVyb25pfHNhbGFkb3M", "name": "Pepperoni", "category": "salados", "qty": 0, "isPackage": false, "cost": null}, {"id": "UXVlc28gTW96emFyZWxsYXxzYWxhZG9z", "name": "Queso Mozzarella", "category": "salados", "qty": 0, "isPackage": false, "cost": null}, {"id": "U2Fsc2EgZGUgVG9tYXRlIChIdW50cyl8c2FsYWRvcw", "name": "Salsa de Tomate (Hunts)", "category": "salados", "qty": 0, "isPackage": false, "cost": null}, {"id": "RG9tb3N8aW5zdW1vcw", "name": "Domos", "category": "insumos", "qty": 4, "isPackage": false, "cost": null}, {"id": "UGxhdG9zfGluc3Vtb3M", "name": "Platos", "category": "insumos", "qty": 2, "isPackage": false, "cost": null}, {"id": "R3VhbnRlc3xpbnN1bW9z", "name": "Guantes", "category": "insumos", "qty": 2, "isPackage": false, "cost": null}, {"id": "U2Vydml0b2FsbGF8aW5zdW1vcw", "name": "Servitoalla", "category": "insumos", "qty": 1, "isPackage": false, "cost": null}, {"id": "Qm9sc2EgZGUgQmFzdXJhfGluc3Vtb3M", "name": "Bolsa de Basura", "category": "insumos", "qty": 1, "isPackage": false, "cost": null}, {"id": "Qm9sc2EgVmVyZGV8aW5zdW1vcw", "name": "Bolsa Verde", "category": "insumos", "qty": 1, "isPackage": false, "cost": null}, {"id": "U2VydmlsbGV0YXxpbnN1bW9z", "name": "Servilleta", "category": "insumos", "qty": 1, "isPackage": false, "cost": null}, {"id": "RGVzaW5mZWN0YW50ZXxpbnN1bW9z", "name": "Desinfectante", "category": "insumos", "qty": 1, "isPackage": false, "cost": null}];
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_DATA;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return DEFAULT_DATA;
+    return parsed;
+  } catch {
+    return DEFAULT_DATA;
+  }
+}
+
+function saveData(items) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+/** ========= Utilidades ========= */
+const catLabel = (c) => ({
+  bases: "Bases",
+  dulces: "Dulces",
+  salados: "Salados",
+  insumos: "Insumos"
+}[c] || "Otros");
+
+function fmtMoney(n) {
+  const v = Number(n || 0);
+  return v.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+}
+
+function riskClass(item) {
+  const q = Number(item.qty || 0);
+  if (q <= 1) return "red";
+  if (q === 2) return "amber";
+  return "green";
+}
+
+function isLow(item) {
+  const q = Number(item.qty || 0);
+  if (item.isPackage) return q <= 0; // paquetes: solo 0 o menos
+  return q <= 1; // normal: 1 o menos
+}
+
+function computeTotals(items) {
+  const low = items.filter(isLow).length;
+  const totalValue = items.reduce((acc, it) => {
+    const cost = Number(it.cost || 0);
+    const qty = Number(it.qty || 0);
+    return acc + (cost * qty);
+  }, 0);
+  return { low, totalValue };
+}
+
+/** ========= UI ========= */
+const elList = document.getElementById("list");
+const elSearch = document.getElementById("search");
+const elCountAll = document.getElementById("countAll");
+const elCountLow = document.getElementById("countLow");
+const elLowCount = document.getElementById("lowCount");
+const elTotalValue = document.getElementById("totalValue");
+const elLowPill = document.getElementById("lowPill");
+
+const toast = document.getElementById("toast");
+const toastTitle = document.getElementById("toastTitle");
+const toastMsg = document.getElementById("toastMsg");
+
+const modal = document.getElementById("modal");
+const modalTitle = document.getElementById("modalTitle");
+const btnAdd = document.getElementById("btnAdd");
+const btnSave = document.getElementById("btnSave");
+const btnDelete = document.getElementById("btnDelete");
+
+const fName = document.getElementById("fName");
+const fCat = document.getElementById("fCat");
+const fQty = document.getElementById("fQty");
+const fCost = document.getElementById("fCost");
+const fPkg = document.getElementById("fPkg");
+
+const btnLow = document.getElementById("btnLow");
+const btnExport = document.getElementById("btnExport");
+const btnImport = document.getElementById("btnImport");
+const fileInput = document.getElementById("fileInput");
+
+const btnNoti = document.getElementById("btnNoti");
+const siteLink = document.getElementById("siteLink");
+siteLink.href = WEBSITE_URL;
+
+let items = loadData();
+let editingId = null;
+let showOnlyLow = false;
+
+function showToast(title, msg) {
+  toastTitle.textContent = title;
+  toastMsg.textContent = msg;
+  toast.classList.add("show");
+  clearTimeout(window.__toastT);
+  window.__toastT = setTimeout(() => toast.classList.remove("show"), 3500);
+}
+
+async function maybeNotify(title, body) {
+  // Nota iOS: esto funciona cuando la app está abierta; para “background push” se necesita servidor.
+  try {
+    if (!("Notification" in window)) return;
+    if (Notification.permission === "granted") {
+      new Notification(title, { body });
+    }
+  } catch {}
+}
+
+function checkLowAndAlert(changedItem=null) {
+  const lows = items.filter(isLow);
+  if (lows.length === 0) return;
+
+  // Si hubo un cambio puntual, avisa solo de ese ítem si quedó bajo
+  if (changedItem && isLow(changedItem)) {
+    const rule = changedItem.isPackage ? "Paquete: alerta en 0" : "Normal: alerta en 1";
+    const msg = `${changedItem.name} está bajo ({changedItem.qty}). ${rule}`;
+    showToast("⚠️ Insumo por terminar", msg);
+    maybeNotify("MichiCrepas · Insumo bajo", msg);
+    return;
+  }
+
+  // Si no, muestra resumen
+  showToast("⚠️ Hay productos bajos", `Tienes ${lows.length} producto(s) bajo(s).`);
+}
+
+function render() {
+  const q = (elSearch.value || "").trim().toLowerCase();
+  let view = items.slice();
+
+  if (q) {
+    view = view.filter(it => it.name.toLowerCase().includes(q));
+  }
+  if (showOnlyLow) {
+    view = view.filter(isLow);
+  }
+
+  // Sort: low first, then category, then name
+  view.sort((a,b) => {
+    const al = isLow(a) ? 0 : 1;
+    const bl = isLow(b) ? 0 : 1;
+    if (al !== bl) return al - bl;
+    if (a.category !== b.category) return a.category.localeCompare(b.category);
+    return a.name.localeCompare(b.name);
+  });
+
+  elList.innerHTML = "";
+  for (const it of view) {
+    const nameClass = riskClass(it);
+    const low = isLow(it);
+    const cardClass = low ? (Number(it.qty||0) <= 0 ? "danger" : "warn") : "ok";
+
+    const card = document.createElement("div");
+    card.className = "card " + cardClass;
+
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const left = document.createElement("div");
+    left.style.minWidth = "0";
+    left.style.flex = "1 1 auto";
+
+    const h = document.createElement("p");
+    h.className = "name " + nameClass;
+    h.textContent = it.name;
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = `
+      <span class="tag">${catLabel(it.category)}</span>
+      ${it.isPackage ? '<span class="tag pkg">PAQUETE</span>' : ''}
+      <span>💲 ${(it.cost ?? "").toString().length ? fmtMoney(it.cost) : "—"}</span>
+    `;
+
+    left.appendChild(h);
+    left.appendChild(meta);
+
+    const qty = document.createElement("div");
+    qty.className = "qty";
+    qty.textContent = Number(it.qty).toString();
+
+    const stepper = document.createElement("div");
+    stepper.className = "stepper";
+
+    const minus = document.createElement("button");
+    minus.className = "mini";
+    minus.textContent = "−";
+    minus.onclick = () => {
+      it.qty = Number(it.qty || 0) - 1;
+      saveData(items);
+      updateSummary();
+      render();
+      checkLowAndAlert(it);
+    };
+
+    const plus = document.createElement("button");
+    plus.className = "mini";
+    plus.textContent = "+";
+    plus.onclick = () => {
+      it.qty = Number(it.qty || 0) + 1;
+      saveData(items);
+      updateSummary();
+      render();
+    };
+
+    const edit = document.createElement("button");
+    edit.className = "mini";
+    edit.textContent = "✎";
+    edit.title = "Editar";
+    edit.onclick = () => openEdit(it);
+
+    stepper.appendChild(minus);
+    stepper.appendChild(qty);
+    stepper.appendChild(plus);
+    stepper.appendChild(edit);
+
+    row.appendChild(left);
+    row.appendChild(stepper);
+    card.appendChild(row);
+
+    elList.appendChild(card);
+  }
+}
+
+function updateSummary() {
+  elCountAll.textContent = items.length.toString();
+  const { low, totalValue } = computeTotals(items);
+  elCountLow.textContent = low.toString();
+  elLowCount.textContent = low.toString();
+  elTotalValue.textContent = fmtMoney(totalValue);
+}
+
+function openAdd() {
+  editingId = null;
+  modalTitle.textContent = "Agregar producto";
+  btnDelete.style.display = "none";
+  fName.value = "";
+  fCat.value = "dulces";
+  fQty.value = 1;
+  fCost.value = "";
+  fPkg.checked = false;
+  modal.showModal();
+  fName.focus();
+}
+
+function openEdit(it) {
+  editingId = it.id;
+  modalTitle.textContent = "Editar producto";
+  btnDelete.style.display = "inline-block";
+  fName.value = it.name;
+  fCat.value = it.category;
+  fQty.value = it.qty;
+  fCost.value = (it.cost ?? "");
+  fPkg.checked = !!it.isPackage;
+  modal.showModal();
+  fName.focus();
+}
+
+function upsertItem() {
+  const name = (fName.value || "").trim();
+  if (!name) return;
+
+  const cat = fCat.value;
+  const qty = Number(fQty.value || 0);
+  const costRaw = (fCost.value || "").trim();
+  const cost = costRaw.length ? Number(costRaw) : null;
+  const isPackage = !!fPkg.checked;
+
+  if (editingId) {
+    const idx = items.findIndex(x => x.id === editingId);
+    if (idx >= 0) {
+      items[idx] = { ...items[idx], name, category: cat, qty, cost, isPackage };
+      saveData(items);
+      updateSummary();
+      render();
+      checkLowAndAlert(items[idx]);
+      return;
+    }
+  }
+
+  const id = btoa(unescape(encodeURIComponent(name + "|" + cat + "|" + Date.now()))).replace(/=+$/,"");
+  items.push({ id, name, category: cat, qty, cost, isPackage });
+  saveData(items);
+  updateSummary();
+  render();
+  checkLowAndAlert(items[items.length-1]);
+}
+
+function deleteItem() {
+  if (!editingId) return;
+  items = items.filter(x => x.id !== editingId);
+  saveData(items);
+  updateSummary();
+  render();
+}
+
+btnAdd.addEventListener("click", openAdd);
+
+document.getElementById("form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  upsertItem();
+  modal.close();
+});
+
+btnDelete.addEventListener("click", () => {
+  deleteItem();
+  modal.close();
+});
+
+elSearch.addEventListener("input", () => render());
+
+btnLow.addEventListener("click", () => {
+  showOnlyLow = !showOnlyLow;
+  btnLow.textContent = showOnlyLow ? "Ver todo" : "Ver bajos";
+  render();
+});
+
+elLowPill.addEventListener("click", () => {
+  showOnlyLow = true;
+  btnLow.textContent = "Ver todo";
+  render();
+});
+
+btnExport.addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "michicrepas-inventario.json";
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Exportado", "Se descargó un archivo JSON con tu inventario.");
+});
+
+btnImport.addEventListener("click", () => {
+  fileInput.click();
+});
+
+fileInput.addEventListener("change", async () => {
+  const file = fileInput.files?.[0];
+  if (!file) return;
+  try {
+    const txt = await file.text();
+    const parsed = JSON.parse(txt);
+    if (!Array.isArray(parsed)) throw new Error("Formato inválido");
+    items = parsed;
+    saveData(items);
+    updateSummary();
+    render();
+    showToast("Importado", "Inventario cargado correctamente.");
+  } catch {
+    showToast("Error", "No se pudo importar el archivo.");
+  } finally {
+    fileInput.value = "";
+  }
+});
+
+btnNoti.addEventListener("click", async () => {
+  if (!("Notification" in window)) {
+    showToast("No disponible", "Este dispositivo/navegador no soporta Notification API.");
+    return;
+  }
+  if (Notification.permission === "granted") {
+    showToast("Alertas activas", "Ya tienes permisos para notificaciones (cuando la app está abierta).");
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm === "granted") {
+    showToast("Listo", "Permiso concedido. Te avisaré cuando bajes a 1/0 (según regla).");
+    maybeNotify("MichiCrepas · Alertas activadas", "Te avisaré dentro de la app cuando algo esté por terminar.");
+  } else {
+    showToast("Sin permiso", "No se activaron notificaciones. Igual verás alertas dentro de la app.");
+  }
+});
+
+/** ========= Service Worker ========= */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js");
+  });
+}
+
+/** ========= Init ========= */
+updateSummary();
+render();
+checkLowAndAlert();
+
+// Alertas al volver a abrir la app
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    updateSummary();
+    checkLowAndAlert();
+  }
+});
+</script>
+</body>
+</html>
